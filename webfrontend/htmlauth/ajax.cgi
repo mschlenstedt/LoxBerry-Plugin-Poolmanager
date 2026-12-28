@@ -12,6 +12,11 @@ my $response;
 my $cgi = CGI->new;
 my $q = $cgi->Vars;
 
+# Decimal comma -> decimal point
+foreach my $field (qw(callow calmid calhigh statuscycle valuecycle cycletime displaytimeout)) {
+	$q->{$field} =~ s/,/./g if defined $q->{$field};
+}
+
 #print STDERR Dumper $q;
 
 #my $log = LoxBerry::Log->new (
