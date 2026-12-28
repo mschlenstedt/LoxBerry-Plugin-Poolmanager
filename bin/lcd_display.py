@@ -96,6 +96,10 @@ def show_measurement(i):
 def remove_non_ascii(string):
     return ''.join(char for char in string if ord(char) < 128)
 
+def seconds(value):
+    # "2,5" and "2.5" are both 2.5 seconds
+    return float(str(value).replace(",", "."))
+
 def readconfig():
     try:
         with open(lbpconfigdir + '/plugin.json') as f:
@@ -109,8 +113,8 @@ def readconfig():
         # Main Topic
         pretopic = pconfig['topic']
         # Times
-        displaytimeout = int(pconfig['lcd']['displaytimeout'])
-        cycletime = int(pconfig['lcd']['cycletime'])
+        displaytimeout = seconds(pconfig['lcd']['displaytimeout'])
+        cycletime = seconds(pconfig['lcd']['cycletime'])
         # Parse snesors and actors
         for item in pconfig['sensors']:
             if int(item["lcd"]) > 0:
@@ -310,7 +314,7 @@ lcd = Character_LCD_RGB_I2C(i2c, 16, 2)
 lcd.clear()
 display_on()
 lcd.message = "PoolManager\nVersion " + pluginversion
-time.sleep(int(cycletime))
+time.sleep(cycletime)
 lcd.clear()
 
 # Loop
@@ -352,13 +356,13 @@ while True:
                 elif command == "display_off":
                     log.info("Turn display off.")
                     display_off()
-                    displaytimeout = int(pconfig['lcd']['displaytimeout'])
+                    displaytimeout = seconds(pconfig['lcd']['displaytimeout'])
                     response = "Success plugin: display_off"
                 # Display Auto
                 elif command == "display_auto":
                     log.info("Turn display into auto mode.")
                     display_on()
-                    displaytimeout = int(pconfig['lcd']['displaytimeout'])
+                    displaytimeout = seconds(pconfig['lcd']['displaytimeout'])
                     response = "Success plugin: display_auto"
                 else:
                     log.error("Unknown command: I do not know your given command.")

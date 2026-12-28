@@ -75,6 +75,10 @@ def on_message(client, userdata, message):
 def remove_non_ascii(string):
     return ''.join(char for char in string if ord(char) < 128)
 
+def seconds(value):
+    # "2,5" and "2.5" are both 2.5 seconds
+    return float(str(value).replace(",", "."))
+
 def readconfig():
     device_list.clear()
     try:
@@ -84,17 +88,19 @@ def readconfig():
             pconfig = json.load(f)
 
         # Set default values
-        if int(pconfig['statuscycle']) < 1.5:
+        pconfig['statuscycle'] = seconds(pconfig['statuscycle'])
+        pconfig['valuecycle'] = seconds(pconfig['valuecycle'])
+        if pconfig['statuscycle'] < 1.5:
             log.warning("Status Cycle is smaller than 1.5 seconds or not defined. Setting it to 300 seconds.")
             pconfig['statuscycle'] = 300
-        if int(pconfig['valuecycle']) < 1.5:
+        if pconfig['valuecycle'] < 1.5:
             log.warning("Values Cycle is smaller than 1.5 seconds or not defined. Setting it to 5 seconds.")
-            pconfig['statuscycle'] = 5
+            pconfig['valuecycle'] = 5
         if str(pconfig['topic']) == "":
             log.warning("MQTT Topic is not set. Set it to default topic 'poolmanager'.")
             pconfig['topic'] = "poolmanager"
         global valuecycle
-        valuecycle = int(pconfig['valuecycle'])
+        valuecycle = pconfig['valuecycle']
 
         # Parse snesors and actors
         for item in pconfig['sensors']:
@@ -508,7 +514,7 @@ while True:
                     client.publish(pretopic + "/plugin/pause",0,retain=1)
                     calibrate = 1
                     stop = 0
-                    valuecycle = 1.5
+                    valuecycle = 1
                     response = "Success plugin: calibrate"
                 # Read Status
                 elif command == "getstatus":
@@ -569,14 +575,14 @@ while True:
         settimestamp(pretopic + "/plugin")
 
     # Check if it is time to update the status
-    if now > laststatus + int(pconfig['statuscycle']) and stop == 0:
+    if now > laststatus + pconfig['statuscycle'] and stop == 0:
         laststatus = now
         log.info("--> Getting sensor status <--")
         setnames()
         getstatus()
 
     # Check if it is time to update the values
-    if now > lastvalues + int(valuecycle) and stop == 0:
+    if now > lastvalues + valuecycle and stop == 0:
         lastvalues = now
         log.info("--> Getting sensor values <--")
         getvalues()
